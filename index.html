@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bevvie 🥤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap" rel="stylesheet">
+<style>
+  /* ── AGFDS Design Tokens (dark mode) ───────────────────── */
+  :root {
+    --background:           oklch(0.148 0.004 228.8);
+    --foreground:           oklch(0.987 0.002 197.1);
+    --card:                 oklch(0.218 0.008 223.9);
+    --card-foreground:      oklch(0.987 0.002 197.1);
+    --primary:              oklch(0.768 0.233 130.85);
+    --primary-foreground:   oklch(0.405 0.101 131.063);
+    --secondary:            oklch(0.274 0.006 286.033);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted:                oklch(0.275 0.011 216.9);
+    --muted-foreground:     oklch(0.723 0.014 214.4);
+    --accent:               oklch(0.275 0.011 216.9);
+    --accent-foreground:    oklch(0.987 0.002 197.1);
+    --border:               oklch(1 0 0 / 10%);
+    --input:                oklch(1 0 0 / 15%);
+    --ring:                 oklch(0.56 0.021 213.5);
+    --destructive:          oklch(0.704 0.191 22.216);
+    --radius:               0.625rem;
+  }
+
+  /* ── Reset ─────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 520px;
+  }
+
+  /* ── Header ─────────────────────────────────────────────── */
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    color: var(--foreground);
+  }
+  .header h1 .accent { color: var(--primary); }
+  .header p {
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    margin-top: 6px;
+  }
+
+  /* ── Progress ────────────────────────────────────────────── */
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    margin-bottom: 6px;
+  }
+  .progress-track {
+    height: 2px;
+    background: var(--border);
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 9999px;
+    transition: width 0.35s ease;
+  }
+
+  /* ── Question Card ───────────────────────────────────────── */
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 2.2);
+    padding: 24px;
+    box-shadow: 0 1px 3px oklch(0 0 0 / 20%);
+  }
+  .question-eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+  .question-text {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+    color: var(--foreground);
+  }
+
+  /* ── Answer Buttons ──────────────────────────────────────── */
+  .answers { display: flex; flex-direction: column; gap: 8px; }
+
+  .answer-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--accent);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    padding: 12px 14px;
+    border-radius: calc(var(--radius) * 1.4);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  }
+  .answer-btn:hover {
+    background: var(--input);
+    border-color: var(--primary);
+  }
+  .answer-btn:active { transform: scale(0.99); }
+  .answer-btn .btn-emoji  { font-size: 1.25rem; min-width: 26px; line-height: 1; }
+  .answer-btn .btn-label  { font-weight: 600; font-size: 0.8125rem; line-height: 1.4; }
+  .answer-btn .btn-sub    { font-size: 0.75rem; color: var(--muted-foreground); margin-top: 1px; }
+
+  /* ── Result Card ─────────────────────────────────────────── */
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 2.2);
+    overflow: hidden;
+    box-shadow: 0 1px 3px oklch(0 0 0 / 20%);
+    display: none;
+  }
+  .result-card.visible { display: block; }
+
+  .result-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--muted);
+  }
+  .result-topbar-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--primary);
+  }
+  .result-counter {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-body { display: flex; }
+
+  .result-img-wrap {
+    width: 148px;
+    flex-shrink: 0;
+    background: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    border-right: 1px solid var(--border);
+    font-size: 5rem;
+    line-height: 1;
+  }
+  .result-img-wrap img {
+    width: 100%;
+    height: 148px;
+    object-fit: contain;
+  }
+
+  .result-info {
+    flex: 1;
+    padding: 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .result-name {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+    color: var(--foreground);
+  }
+
+  .score-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .score-label { font-size: 0.75rem; color: var(--muted-foreground); }
+  .score-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: -0.02em;
+  }
+  .score-max { font-size: 0.7rem; color: var(--muted-foreground); }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 5px; }
+  .badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+  }
+  .badge-sparkling { background: oklch(0.27 0.04 240); color: oklch(0.7 0.1 230); border-color: oklch(0.35 0.04 240); }
+  .badge-still     { background: oklch(0.27 0.04 160); color: oklch(0.7 0.1 160); border-color: oklch(0.35 0.04 160); }
+  .badge-caffeine  { background: oklch(0.28 0.06 80);  color: oklch(0.75 0.12 80);  border-color: oklch(0.38 0.06 80); }
+  .badge-machine   { background: oklch(0.27 0.06 280); color: oklch(0.72 0.1 280);  border-color: oklch(0.36 0.06 280); }
+
+  .result-notes {
+    font-size: 0.8rem;
+    color: var(--muted-foreground);
+    line-height: 1.55;
+    font-style: italic;
+  }
+
+  /* ── Action Row ──────────────────────────────────────────── */
+  .actions {
+    display: flex;
+    gap: 8px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Primary button — AGFDS default variant */
+  .btn-primary {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: calc(var(--radius) * 0.8);
+    border: 1px solid transparent;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: oklch(from var(--primary) calc(l - 0.06) c h); }
+  .btn-primary:active { transform: translateY(1px); }
+
+  /* Outline button — AGFDS outline variant */
+  .btn-outline {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: calc(var(--radius) * 0.8);
+    border: 1px solid var(--border);
+    background: var(--input);
+    color: var(--foreground);
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  .btn-outline:hover { background: var(--muted); border-color: var(--muted-foreground); }
+  .btn-outline:active { transform: translateY(1px); }
+
+  /* ── No Match ────────────────────────────────────────────── */
+  .no-match {
+    display: none;
+    text-align: center;
+    padding: 40px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 2.2);
+  }
+  .no-match.visible { display: block; }
+  .no-match .no-match-icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .no-match p { font-size: 0.875rem; color: var(--muted-foreground); margin-bottom: 16px; }
+
+  /* ── Animations ──────────────────────────────────────────── */
+  .question-card, .result-card, .no-match {
+    animation: slideUp 0.22s ease both;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="header">
+    <h1>Bev<span class="accent">vie</span> 🥤</h1>
+    <p>Your office fridge, curated for your mood</p>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-meta">
+      <span id="stepLabel">Step 1 of 4</span>
+      <span id="stepName">Bubbles?</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:25%"></div>
+    </div>
+  </div>
+
+  <!-- Question -->
+  <div class="question-card" id="questionCard">
+    <div class="question-eyebrow" id="qEyebrow">Question 1</div>
+    <div class="question-text" id="qText"></div>
+    <div class="answers" id="answersDiv"></div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-card" id="resultCard">
+    <div class="result-topbar">
+      <span class="result-topbar-label">✦ Your pick</span>
+      <span class="result-counter" id="resultCounter"></span>
+    </div>
+    <div class="result-body">
+      <div class="result-img-wrap" id="resultImgWrap"></div>
+      <div class="result-info">
+        <div class="result-name" id="resultName"></div>
+        <div class="score-row">
+          <span class="score-label">Office score</span>
+          <span class="score-value" id="resultScore"></span>
+          <span class="score-max">/ 30</span>
+        </div>
+        <div class="badges" id="resultBadges"></div>
+        <div class="result-notes" id="resultNotes"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-primary"  onclick="tryAnother()">↻ Try Another</button>
+      <button class="btn-outline"  onclick="startOver()">↩ Start Over</button>
+    </div>
+  </div>
+
+  <!-- No match -->
+  <div class="no-match" id="noMatch">
+    <div class="no-match-icon">🤷</div>
+    <p>No drinks matched those filters.<br>Try broadening your search.</p>
+    <button class="btn-outline" onclick="startOver()">↩ Start Over</button>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// PRODUCT IMAGE LOOKUP
+// ═══════════════════════════════════════════════════════════
+const T = h => `https://target.scene7.com/is/image/Target/${h}?wid=400&hei=400&fmt=pjpeg`;
+
+const DRINK_IMAGES = {
+  "Waterloo Guava Berry":      T("GUEST_a52f8d79-671c-4388-9c56-be1ff12bcbad"),
+  "Aura Bora Cactus Rose":     T("GUEST_a97193ab-3c11-4f25-9229-b4fab2f33341"),
+  "La Croix Pamplemousse":     T("GUEST_920f1386-d927-41f0-9f27-b8d3b56cf967"),
+  "Bubbly Orange Cream":       T("GUEST_9b4f5f0c-1f02-4927-9654-5bb0fbb02b05"),
+  "Sanzo Yuzu":                T("GUEST_1fee3bbd-d939-4086-8cbc-02bf4b920db4"),
+  "La Croix Lime":             T("GUEST_02dcfb63-a229-4fd7-83f0-75d12dbcc20f"),
+  "Bubbly Blackberry":         T("GUEST_37fbe2c1-006f-47a4-8ce7-f08ac9f5b65f"),
+  "Bubbly Strawberry":         T("GUEST_db1460c8-49b6-4fc1-a6f4-f47368b2c0ef"),
+  "Yerba Mate Lemon":          T("GUEST_bf1f6846-99ef-456e-8546-482c03b107fe"),
+  "Olipop Vintage Cola":       "https://drinkolipop.com/cdn/shop/files/Vintage-Cola_cgi-product-selector.png?crop=center&height=240&v=1745465198&width=432",
+  "Olipop Strawberry Vanilla": "https://drinkolipop.com/cdn/shop/files/Strawberry-Vanilla_cgi-product-selector.png?crop=center&height=240&v=1745465199&width=432",
+};
+
+
+// ═══════════════════════════════════════════════════════════
+// DRINK DATABASE
+// ═══════════════════════════════════════════════════════════
+const drinks = [
+  // ── SPARKLING ──
+  { name:"Waterloo Red Ruby Tangerine",            sparkling:true,  caffeine:false, machine:false, score:22.2, vibes:["fresh","fruity"],          flavors:["citrus"],           emoji:"🍊", notes:"Top-ranked sparkling. Consistently excellent carbonation — Waterloo's best work." },
+  { name:"Moshi White Peach Yuzu",                 sparkling:true,  caffeine:false, machine:false, score:21.8, vibes:["adventurous","fruity"],    flavors:["exotic","tropical"], emoji:"🍑", notes:"Highest uniqueness in the sparkling category. Japanese-inspired peach and yuzu — genuinely special." },
+  { name:"Bubbly Orange Cream",                    sparkling:true,  caffeine:false, machine:false, score:21.6, vibes:["fruity","fresh"],           flavors:["citrus"],           emoji:"🍊", notes:"Creamy and citrusy — unexpectedly indulgent for a sparkling water." },
+  { name:"La Croix Pamplemousse",                  sparkling:true,  caffeine:false, machine:false, score:20.0, vibes:["fresh","classic"],          flavors:["citrus"],           emoji:"🍋", notes:"The OG. Grapefruit LaCroix is a classic for a reason." },
+  { name:"La Croix Lime",                          sparkling:true,  caffeine:false, machine:false, score:19.8, vibes:["fresh","classic"],          flavors:["citrus"],           emoji:"🍋", notes:"Clean, simple, always reliable. The sparkling water equivalent of wearing jeans." },
+  { name:"Bubbly Blackberry",                      sparkling:true,  caffeine:false, machine:false, score:19.63,vibes:["fruity","fresh"],           flavors:["berry"],            emoji:"🫐", notes:"Strong berry flavor, great carbonation. Bubbly is consistent." },
+  { name:"Sanzo Yuzu",                             sparkling:true,  caffeine:false, machine:false, score:19.6, vibes:["adventurous","fresh"],      flavors:["exotic","citrus"],  emoji:"🍈", notes:"Yuzu is a Japanese citrus unlike anything else. High uniqueness score for a reason." },
+  { name:"Waterloo Guava Berry",                   sparkling:true,  caffeine:false, machine:false, score:18.6, vibes:["adventurous","fruity"],     flavors:["tropical","berry"],  emoji:"🍓", notes:"Tropical berry goodness with Waterloo's signature strong carbonation." },
+  { name:"Waterloo Grape",                         sparkling:true,  caffeine:false, machine:false, score:17.7, vibes:["fruity","classic"],         flavors:["berry"],            emoji:"🍇", notes:"Surprisingly faithful grape flavor with Waterloo's top carbonation game." },
+  { name:"Bubbly Strawberry",                      sparkling:true,  caffeine:false, machine:false, score:17.3, vibes:["fruity","fresh"],           flavors:["berry"],            emoji:"🍓", notes:"Sweet strawberry with solid carbonation from the Bubbly lineup." },
+  { name:"Hops Water Ruby Red Grapefruit",         sparkling:true,  caffeine:false, machine:false, score:16.4, vibes:["adventurous","fresh"],      flavors:["citrus"],           emoji:"🍊", notes:"Hops add a subtle earthy complexity to grapefruit. An interesting pick." },
+  { name:"Waterloo Strawberry",                    sparkling:true,  caffeine:false, machine:false, score:16.1, vibes:["fruity","fresh"],           flavors:["berry"],            emoji:"🍓", notes:"Clean strawberry flavor with Waterloo's reliably strong carbonation." },
+  { name:"Bevi Citrus Avalanche",                  sparkling:true,  caffeine:false, machine:true,  score:15.9, vibes:["adventurous","fresh"],      flavors:["citrus"],           emoji:"🍊", notes:"Bevi machine at max flavor. A citrus explosion — high uniqueness for a Bevi." },
+  { name:"Waterloo Blackberry",                    sparkling:true,  caffeine:false, machine:false, score:15.5, vibes:["fruity","fresh"],           flavors:["berry"],            emoji:"🫐", notes:"Solid blackberry sparkling. Not as unique as Guava Berry but consistent." },
+  { name:"Bevi Pomegranate Blueberry",             sparkling:true,  caffeine:false, machine:true,  score:14.9, vibes:["fruity","adventurous"],     flavors:["berry"],            emoji:"🫐", notes:"Bevi machine — max flavor, sparkling. Pomegranate meets blueberry." },
+  { name:"Aura Bora Cactus Rose",                  sparkling:true,  caffeine:false, machine:false, score:13.4, vibes:["adventurous"],              flavors:["exotic"],           emoji:"🌵", notes:"Highest uniqueness in sparkling. Subtle cactus + floral rose. A conversation starter." },
+  { name:"Bevi Lime",                              sparkling:true,  caffeine:false, machine:true,  score:13.2, vibes:["fresh","classic"],          flavors:["citrus"],           emoji:"🍋", notes:"Adam's personal Bevi favorite — lost in a controversial upset due to low uniqueness. Still excellent." },
+  { name:"Bevi Peach Mango",                       sparkling:true,  caffeine:false, machine:true,  score:13.0, vibes:["fruity","adventurous"],     flavors:["tropical"],         emoji:"🥭", notes:"Tropical Bevi option — peachy with a mango finish at max flavor, sparkling." },
+  { name:"Bevi Blood Orange",                      sparkling:true,  caffeine:false, machine:true,  score:12.6, vibes:["fruity","fresh"],           flavors:["citrus"],           emoji:"🍊", notes:"Blood orange from the Bevi machine. Sweeter than a regular orange sparkling." },
+  { name:"Bevi Grapefruit",                        sparkling:true,  caffeine:false, machine:true,  score:11.7, vibes:["fresh","classic"],          flavors:["citrus"],           emoji:"🍋", notes:"Bevi's grapefruit. Solid, though lower carbonation than canned alternatives." },
+  { name:"Hops Water Lime",                        sparkling:true,  caffeine:false, machine:false, score:11.3, vibes:["adventurous","fresh"],      flavors:["citrus"],           emoji:"🍋", notes:"Lightest carbonation in the sparkling lineup. Hops add an earthy bite to the lime." },
+
+  // ── STILL ──
+  { name:"Once Upon A Coconut — Coconut Pineapple",sparkling:false, caffeine:false, machine:false, score:21.5, vibes:["adventurous","fruity"],    flavors:["tropical"],          emoji:"🥥", notes:"Top-ranked still drink. Real coconut water with pineapple. Tropical and deeply satisfying." },
+  { name:"Hawaiian Soda Co. Passion Orange Guava", sparkling:false, caffeine:false, machine:false, score:21.5, vibes:["adventurous","fruity"],    flavors:["tropical","citrus"], emoji:"🌺", notes:"POG is an island classic. High on both taste and uniqueness. Earns its score." },
+  { name:"Melon Ramune",                           sparkling:false, caffeine:false, machine:false, score:21.4, vibes:["adventurous"],              flavors:["exotic"],           emoji:"🍈", notes:"Japanese melon soda with the iconic marble-cap bottle. Distinctly different." },
+  { name:"Woodstock Strawberry Banana Water",      sparkling:false, caffeine:false, machine:false, score:21.3, vibes:["fruity","adventurous"],    flavors:["berry","tropical"],  emoji:"🍓", notes:"Tastes like Naked Juice. Smooth, fruity, almost snack-like. Surprisingly good." },
+  { name:"Spirulina Blu Water — White Peach",      sparkling:false, caffeine:false, machine:false, score:21.3, vibes:["adventurous","fresh"],      flavors:["exotic","tropical"], emoji:"💙", notes:"Blue-hued water with spirulina. White peach flavor, surprisingly smooth for something this weird." },
+  { name:"Cactus Water",                           sparkling:false, caffeine:false, machine:false, score:21.2, vibes:["adventurous","fresh"],      flavors:["exotic"],           emoji:"🌵", notes:"Light, slightly sweet cactus water. Electrolyte-rich and genuinely refreshing." },
+  { name:"Hint Watermelon",                        sparkling:false, caffeine:false, machine:false, score:20.2, vibes:["fruity","fresh"],           flavors:["tropical"],         emoji:"🍉", notes:"Top-rated Hint flavor. Tastes extra juicy. Great summer pick any time of year." },
+  { name:"Chin Chin Grass Jelly Drink",            sparkling:false, caffeine:false, machine:false, score:19.8, vibes:["adventurous"],              flavors:["exotic"],           emoji:"🧋", notes:"The wildest drink in the fridge. Grass jelly in a drink — oddly, remarkably delicious." },
+  { name:"C2O Coconut Water",                      sparkling:false, caffeine:false, machine:false, score:19.8, vibes:["fresh","classic"],          flavors:["tropical"],         emoji:"🥥", notes:"Pure coconut water. Hydrating and natural. A reliable classic." },
+  { name:"Olipop Vintage Cola",                    sparkling:false, caffeine:true,  machine:false, score:18.8, vibes:["classic","fuel"],           flavors:["classic"],          emoji:"🥤", notes:"Gut-friendly soda with 50mg caffeine from green tea. Tastes like classic cola without the guilt." },
+  { name:"Hint Peach Raspberry",                   sparkling:false, caffeine:false, machine:false, score:18.7, vibes:["fruity","fresh"],           flavors:["berry","tropical"],  emoji:"🍑", notes:"Tastes extra juicy. A hint-forward flavor that punches above its weight." },
+  { name:"Just Ice Tea Lemon",                     sparkling:false, caffeine:true,  machine:false, score:18.4, vibes:["classic","fuel","fresh"],   flavors:["tea","citrus"],      emoji:"🍵", notes:"Clean brewed iced tea with lemon. Caffeinated. Simple and reliable." },
+  { name:"Agua de Kefir Guava Paloma",             sparkling:false, caffeine:false, machine:false, score:16.3, vibes:["adventurous"],              flavors:["exotic","tropical"], emoji:"🍹", notes:"Fermented kefir water with guava paloma flavor. Probiotic-rich and genuinely unique." },
+  { name:"Olipop Strawberry Vanilla",              sparkling:false, caffeine:false, machine:false, score:15.9, vibes:["fruity","classic"],         flavors:["berry"],            emoji:"🍓", notes:"Gut-friendly soda. Sweet strawberry with a vanilla finish. Like a float without the ice cream." },
+  { name:"Chocolate Protein Shake",                sparkling:false, caffeine:false, machine:false, score:15.6, vibes:["fuel"],                     flavors:["classic"],          emoji:"🍫", notes:"When you need actual fuel. Not a sip — a mission." },
+  { name:"Slice Ginger Ale",                       sparkling:false, caffeine:false, machine:false, score:15.1, vibes:["classic","adventurous"],    flavors:["exotic","classic"],  emoji:"🫚", notes:"Ginger ale with a real ginger kick. Settling and spicy in the best way." },
+  { name:"Hint Blueberry Lemon",                   sparkling:false, caffeine:false, machine:false, score:14.7, vibes:["fruity","fresh"],           flavors:["berry","citrus"],    emoji:"🫐", notes:"Smells a little weird, tastes extra juicy. A divisive Hint entry." },
+  { name:"Yerba Mate Lemon",                       sparkling:false, caffeine:true,  machine:false, score:11.2, vibes:["fuel"],                     flavors:["tea","citrus"],      emoji:"🌿", notes:"Scorned with a 'No' in the official spreadsheet. But sometimes you just need the caffeine." },
+  { name:"Tejava Black Tea",                       sparkling:false, caffeine:true,  machine:false, score:10.5, vibes:["classic","fuel"],           flavors:["tea"],              emoji:"🍵", notes:"The lowest score in the fridge. Unsweetened black tea. Some respect it. Most don't." },
+];
+
+// ═══════════════════════════════════════════════════════════
+// QUESTIONS
+// ═══════════════════════════════════════════════════════════
+const questions = [
+  {
+    eyebrow:"Question 1", text:"How do you want it?", stepName:"Bubbles?",
+    answers:[
+      { emoji:"🫧", label:"Sparkling",   sub:"Give me the fizz",      value:"sparkling" },
+      { emoji:"💧", label:"Still",       sub:"Nice and smooth",        value:"still"     },
+      { emoji:"🎲", label:"Surprise me", sub:"Either works",           value:"any"       },
+    ]
+  },
+  {
+    eyebrow:"Question 2", text:"Need a caffeine boost?", stepName:"Caffeine?",
+    answers:[
+      { emoji:"⚡", label:"Yes please",  sub:"I need the kick",        value:"yes" },
+      { emoji:"😌", label:"No thanks",   sub:"Keeping it chill",       value:"no"  },
+      { emoji:"🤷", label:"Either way",  sub:"Don't mind",             value:"any" },
+    ]
+  },
+  {
+    eyebrow:"Question 3", text:"What's your vibe right now?", stepName:"Vibe?",
+    answers:[
+      { emoji:"🌟", label:"Adventurous",    sub:"Show me something weird and good", value:"adventurous" },
+      { emoji:"🍋", label:"Fresh & Clean",  sub:"Light, crisp, refreshing",          value:"fresh"       },
+      { emoji:"🍓", label:"Fruity & Sweet", sub:"Big juicy flavor",                  value:"fruity"      },
+      { emoji:"💪", label:"Fuel up",        sub:"I need energy or protein",           value:"fuel"        },
+      { emoji:"🎯", label:"Classic",        sub:"A known quantity",                   value:"classic"     },
+    ]
+  },
+  {
+    eyebrow:"Question 4", text:"Any flavor calling you?", stepName:"Flavor?",
+    answers:[
+      { emoji:"🍊", label:"Citrus",      sub:"Lemon, lime, orange, grapefruit",  value:"citrus"   },
+      { emoji:"🫐", label:"Berry",       sub:"Strawberry, blueberry, blackberry", value:"berry"    },
+      { emoji:"🥭", label:"Tropical",    sub:"Mango, coconut, pineapple, guava",  value:"tropical" },
+      { emoji:"✨", label:"Exotic",      sub:"Yuzu, cactus, jelly, weird stuff",  value:"exotic"   },
+      { emoji:"🍵", label:"Tea / Cola",  sub:"Something with depth",             value:"tea"      },
+      { emoji:"🎲", label:"Anything",    sub:"Give me the best match",            value:"any"      },
+    ]
+  },
+];
+
+// ═══════════════════════════════════════════════════════════
+// STATE & LOGIC
+// ═══════════════════════════════════════════════════════════
+let answers = {}, currentStep = 0, matches = [], resultIndex = 0;
+
+function renderQuestion() {
+  const q = questions[currentStep];
+  const pct = ((currentStep + 1) / questions.length) * 100;
+
+  document.getElementById('stepLabel').textContent   = `Step ${currentStep+1} of ${questions.length}`;
+  document.getElementById('stepName').textContent    = q.stepName;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('qEyebrow').textContent    = q.eyebrow;
+  document.getElementById('qText').textContent       = q.text;
+
+  const div = document.getElementById('answersDiv');
+  div.innerHTML = '';
+  q.answers.forEach(a => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.innerHTML = `<span class="btn-emoji">${a.emoji}</span><div><div class="btn-label">${a.label}</div><div class="btn-sub">${a.sub}</div></div>`;
+    btn.onclick = () => recordAnswer(a.value);
+    div.appendChild(btn);
+  });
+
+  document.getElementById('questionCard').style.display = '';
+  document.getElementById('resultCard').classList.remove('visible');
+  document.getElementById('noMatch').classList.remove('visible');
+  document.getElementById('progressWrap').style.display = '';
+}
+
+function recordAnswer(value) {
+  const keys = ['sparkling','caffeine','vibe','flavor'];
+  answers[keys[currentStep]] = value;
+  currentStep++;
+  if (currentStep < questions.length) renderQuestion();
+  else { computeMatches(); showResult(); }
+}
+
+function computeMatches() {
+  let pool = drinks.slice();
+  if (answers.sparkling === 'sparkling') pool = pool.filter(d => d.sparkling);
+  else if (answers.sparkling === 'still') pool = pool.filter(d => !d.sparkling);
+  if (answers.caffeine === 'yes') pool = pool.filter(d =>  d.caffeine);
+  else if (answers.caffeine === 'no')  pool = pool.filter(d => !d.caffeine);
+  pool = pool.map(d => {
+    let boost = 0;
+    if (answers.vibe   !== 'any' && d.vibes.includes(answers.vibe))     boost += 5;
+    if (answers.flavor !== 'any' && d.flavors.includes(answers.flavor)) boost += 8;
+    return { ...d, adjustedScore: d.score + boost };
+  });
+  pool.sort((a,b) => b.adjustedScore - a.adjustedScore);
+  matches = pool; resultIndex = 0;
+}
+
+function showResult() {
+  document.getElementById('questionCard').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'none';
+
+  if (!matches.length) {
+    document.getElementById('noMatch').classList.add('visible');
+    return;
+  }
+
+  const d = matches[resultIndex];
+
+  document.getElementById('resultCounter').textContent = `Option ${resultIndex+1} of ${matches.length}`;
+  document.getElementById('resultName').textContent    = d.name;
+  document.getElementById('resultScore').textContent   = d.score.toFixed(1);
+  document.getElementById('resultNotes').textContent   = d.notes || '';
+  const imgUrl = DRINK_IMAGES[d.name];
+  const wrap = document.getElementById('resultImgWrap');
+  if (imgUrl) {
+    wrap.innerHTML = `<img src="${imgUrl}" alt="${d.name}" onerror="this.parentNode.innerHTML='${d.emoji}'">`;
+  } else {
+    wrap.textContent = d.emoji;
+  }
+
+  let badges = d.sparkling
+    ? `<span class="badge badge-sparkling">🫧 Sparkling</span>`
+    : `<span class="badge badge-still">💧 Still</span>`;
+  if (d.caffeine) badges += `<span class="badge badge-caffeine">⚡ Caffeine</span>`;
+  if (d.machine)  badges += `<span class="badge badge-machine">🤖 Bevi Machine</span>`;
+  document.getElementById('resultBadges').innerHTML = badges;
+
+  document.getElementById('resultCard').classList.add('visible');
+}
+
+function tryAnother() {
+  resultIndex = (resultIndex + 1) % matches.length;
+  showResult();
+}
+
+function startOver() {
+  answers = {}; currentStep = 0; matches = []; resultIndex = 0;
+  document.getElementById('resultCard').classList.remove('visible');
+  document.getElementById('noMatch').classList.remove('visible');
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
