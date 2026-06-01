@@ -334,6 +334,11 @@
     <p>Your office fridge, curated for your mood</p>
   </div>
 
+  <!-- Landing -->
+  <div id="landing">
+    <button class="btn-primary" style="height:40px; font-size:0.875rem; width:100%;" onclick="startQuiz()">Get Started</button>
+  </div>
+
   <!-- Progress -->
   <div class="progress-wrap" id="progressWrap">
     <div class="progress-meta">
@@ -596,10 +601,18 @@ function startOver() {
   answers = {}; currentStep = 0; matches = []; resultIndex = 0;
   document.getElementById('resultCard').classList.remove('visible');
   document.getElementById('noMatch').classList.remove('visible');
+  document.getElementById('questionCard').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('landing').style.display = '';
+}
+
+function startQuiz() {
+  document.getElementById('landing').style.display = 'none';
   renderQuestion();
 }
 
-renderQuestion();
+document.getElementById('questionCard').style.display = 'none';
+document.getElementById('progressWrap').style.display = 'none';
 </script>
 </body>
 </html>
